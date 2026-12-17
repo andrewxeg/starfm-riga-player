@@ -1,16 +1,24 @@
 name: Build installers
 
-# Runs on every pull request and push to main (build check only),
-# and publishes a GitHub Release when a version tag such as v1.8.0 is pushed.
+# Runs on every pull request and push to main (build check only).
+# Publishing a GitHub Release (Releases > Draft a new release > tag v1.8.0 > Publish),
+# or pushing a v* tag, builds the installers and attaches them to that release.
 on:
   push:
     branches: [main]
     tags: ['v*']
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A release created in the GitHub UI also creates its tag; run one build per ref at a time.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   tests:
@@ -91,4 +99,10 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "StarFM Riga Player $GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "StarFM Riga Player $GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
+          fi
