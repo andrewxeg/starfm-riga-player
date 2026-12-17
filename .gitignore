@@ -1,0 +1,9 @@
+**/Data/
+**/node_modules/
+**/*.log
+**/*-check.txt
+**/self-test.txt
+**/StarFMNotifier*.exe
+**/*.dll
+**/*.new.exe
+.DS_Store

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://live.advailo.com; media-src blob: https://live.advailo.com">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>StarFM Riga — live radio</title><link rel="stylesheet" href="player.css"></head>
+<body><main><header><img src="logo.png" alt="Independent radio app icon"><div><h1>StarFM Riga</h1><p>Live radio · Latvia</p></div></header>
+<section><span id="badge">READY</span><h2 id="song">StarFM Riga</h2><p id="artist">Play the live broadcast</p><div class="english-metadata" lang="en"><p id="song-english">StarFM Riga</p><p id="artist-english">Play the live broadcast</p></div><p id="status" role="status">Ready to play live</p></section>
+<div class="buttons"><button id="toggle">Play live</button><button id="live" class="secondary">Reconnect live</button><button id="stop" class="secondary">Stop</button></div>
+<label class="volume">Volume<input id="volume" type="range" min="0" max="1" step="0.01" value="0.7"><output id="level">70%</output></label>
+<footer>Resume always reconnects to the live broadcast.<br>Closing this window keeps the app in the tray or menu bar.</footer>
+<audio id="audio" preload="none"></audio></main><script src="vendor/hls.min.js"></script><script src="player-core.js"></script><script src="player-ui.js"></script></body></html>

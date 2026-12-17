@@ -1,0 +1,52 @@
+v1.8 — Independent app icon (17 December 2026)
+The app, tray/menu bar and player now use an original crimson-and-white radio/music symbol in place of the station star logo. This is an unofficial listener app, not endorsed by or affiliated with Star FM or TV3. No trademark clearance has been performed.
+
+v1.7 — StarFM website update (17 December 2026)
+Reads the redesigned official newest-first songs feed, using its first entry for the latest published song. Empty or invalid feeds are retried without replacing the saved track. Streaming, bilingual displays, playback-only alerts and saved history are preserved.
+
+v1.6: Four-row bilingual player display, using the toaster translation results.
+Latvian title/artist above English title/artist; expanded default window size.
+
+v1.4: Direct StarFM streaming with Play/Resume live, Pause, Stop, volume and
+a player window. Each resume recreates the HLS source to discard paused
+buffering. Media Session and direct media-element resume paths are handled,
+with sleep/stall recovery and local hls.js 1.7.4 plus its license. Existing
+translation, history, logo, English tooltip and backup/update behavior remain.
+
+v1.3: User-supplied red-and-white star logo for app and full-colour menu bar.
+All v1.2 features and the in-place updater are retained.
+
+StarFM Riga v1.2
+
+- Setup now installs or updates ~/Applications/StarFM Riga.app.
+- Existing app identity is checked before replacement; symlink destinations
+  and unrelated apps are refused.
+- New files and signatures are prepared before quitting the installed app.
+- Only the matching installed app is asked to terminate, without force-kill.
+- The previous bundle is retained in a uniquely named backup. Swap failures
+  and immediate installation failures trigger restoration where possible.
+- Application Support settings, browser profile, latest song and translation
+  caches are preserved.
+- Setup uses a lock to prevent overlapping updates.
+- App metadata now reports version 1.2 / 1.2.0.
+- Includes all previous behavior: four rows (Latvian title, Latvian artist,
+  English title, English artist), both translation directions, five-second
+  popup, menu-bar controls, English Song - Artist hover, translation caching,
+  Lalala preservation, and rejection of implausibly long translations.
+- The self-contained Rebuild with ChatGPT file includes the v1.2 installer,
+  source, icon data, update helpers, tests, documentation and license.
+
+Validation: JavaScript syntax and portable logic checks passed. Bash syntax,
+new install, upgrade, rollback, failed rename recovery, and backup collision
+checks passed using Git Bash on Windows. No Mac was available to verify native
+shutdown, code signing, actual first launch or popup behavior. This remains a
+setup kit with local ad-hoc signing, not an Apple-notarized application.
+
+v1.2 additions: persistent 50-track newest-first history and menu-bar list;
+on-demand right-click YouTube lookup, metadata confirmation, cached video
+links and an explicit search fallback. Existing v1.1 installations update
+through the same backup-and-replace installer and keep their data.
+
+v1.5: Listening-only automatic song alerts; close/cancel alerts on pause,
+stop or buffering. Metadata, last-50 history and English hover continue while
+not listening or with notifications paused. Manual Show latest song remains.

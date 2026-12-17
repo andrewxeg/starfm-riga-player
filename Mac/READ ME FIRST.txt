@@ -1,0 +1,205 @@
+v1.8 — Independent app icon (17 December 2026)
+The app, tray/menu bar and player now use an original crimson-and-white radio/music symbol in place of the station star logo. This is an unofficial listener app, not endorsed by or affiliated with Star FM or TV3. No trademark clearance has been performed.
+
+v1.7 — StarFM website update (17 December 2026)
+Reads the redesigned official newest-first songs feed, using its first entry for the latest published song. Empty or invalid feeds are retried without replacing the saved track. Streaming, bilingual displays, playback-only alerts and saved history are preserved.
+
+The setup updates an existing installation and preserves its data. The Mac setup download now uses the correct TLS 1.2 minimum.
+
+StarFM Riga — Mac setup v1.8
+
+Requires macOS 13 Ventura or later. Supports Apple Silicon and Intel, choosing
+the correct runtime automatically. You do not need Node.js, Python, Xcode,
+Homebrew, an Apple developer account, or administrator access.
+
+1. Download or clone this repository on the Mac and open its Mac folder.
+2. Double-click “Set up StarFM.command” in the extracted folder. Keep the app
+   folder beside that file. A Terminal window will show the setup progress.
+3. Setup downloads the official Electron 45.2.1 runtime from GitHub, verifies
+   its pinned SHA-256 checksum, and creates or updates ~/Applications/StarFM Riga.app.
+   Allow a few minutes and several hundred MB of disk space for the runtime.
+4. The app opens. Its connection window hides after valid station data arrives.
+   Find the crimson-and-white radio icon in the Mac menu bar for Show latest song, Pause,
+   Connection window, and Quit. Later, open the app from your user Applications
+   folder in Finder. It does not start automatically when you log in.
+
+If Finder opens the command as text, open Terminal, type “bash ” (with a
+trailing space), drag Set up StarFM.command into Terminal, then press Return.
+This runs the visible setup script; the ZIP includes all of its source.
+
+This is a personal app with local ad-hoc signing, not an Apple-notarized app.
+If macOS blocks it, read Apple's guidance and approve this specific app only
+if you trust the files you received. Do not disable Gatekeeper or remove
+quarantine flags to make it work:
+https://support.apple.com/en-au/102445
+
+What the app does
+
+Every 20 seconds it checks the official StarFM Riga song feed:
+https://tv3.lv/api/1/radio/starfm/songs/
+
+On a changed track it displays a quiet five-second popup without taking
+keyboard focus. The four data rows are Latvian title, Latvian artist,
+English title, English artist. Click a popup to dismiss it early.
+It can stream the station directly inside the app; it does not record audio.
+
+Translations use MyMemory's public API and are cached locally. Only public
+song and artist names are sent. Uncached translation can delay the popup by
+several seconds; the five-second display starts once it appears. Translation
+quotas or outages can cause unavailable translations. Short phrases and
+artist names can be ambiguous; names may stay unchanged. It follows the
+Windows version's direction heuristic: try Latvian-to-English first; when
+unchanged, try English-to-Latvian. Metadata timing may differ from the audio.
+
+The first connection may need browser verification. Open Connection window
+from the menu bar if song data stops arriving. Empty or invalid responses
+produce no new song popup. Consecutive identical artist/title values cannot
+be distinguished because the source has no unique play ID or timestamp.
+
+Data is stored under the app's macOS Application Support directory (normally
+~/Library/Application Support/StarFM Riga). This contains a browser profile,
+the latest track, a translation cache, and a bounded notifier.log. Nothing
+from any other user's profile, credentials, or playback history is included.
+
+Validation and limitations
+
+The portable JavaScript code passed Node syntax checks and automated checks
+for metadata, Unicode, translation directions, four-row order, persistent
+cache, provider quotas, and offline fallback. Runtime release and checksums
+were checked against Electron's official release assets.
+
+There was no Mac available during preparation. The macOS setup, local signing,
+menu bar, browser verification, and actual popup must be verified on a Mac.
+This ZIP is a setup kit, not a preinstalled or notarized .app/DMG. It downloads
+the runtime during setup. It intentionally does not change macOS security
+settings. Older macOS versions need a separately reviewed compatible runtime.
+
+Updating / removing
+
+Run Set up StarFM.command again to update an existing installation at
+~/Applications/StarFM Riga.app. Setup first prepares and verifies the new app,
+then asks only that installed app to quit. It waits up to 15 seconds and stops
+without replacing it if it cannot quit. No force-kill is used.
+
+Setup keeps the previous app in ~/Applications/StarFM Riga Backups with a
+unique dated name, swaps in v1.2 and opens it. It does not touch Application
+Support, translation caches, the latest-track file, or the browser profile.
+If the swap or immediate installation checks fail, it attempts to restore the
+previous app automatically. A failure detected later while using the new app
+needs manual rollback: quit it, move the v1.2 app aside, copy the saved backup
+to ~/Applications/StarFM Riga.app, then open it. Keep or remove backups yourself.
+
+Only the standard user Applications location and the expected StarFM bundle
+identity are accepted for an update. System-wide or manually moved copies
+are not automatically replaced. Concurrent setup runs are blocked by a lock
+folder. A crashed setup may leave that empty folder; the error explains how
+to identify it before removing it manually.
+To uninstall, quit and move the app to Trash. Its Application Support folder
+may be removed separately if you also want to erase settings and caches.
+
+Technical references
+https://www.electronjs.org/docs/latest/tutorial/application-distribution
+https://www.electronjs.org/docs/latest/breaking-changes
+https://github.com/electron/electron/releases/tag/v45.2.1
+https://mymemory.translated.net/doc/spec.php
+
+Electron/Chromium/Node license files ship with the downloaded runtime.
+The local app source in this setup kit is covered by the repository's LICENSE.
+
+Translation quality fix (2 November 2026)
+The provider has a contaminated translation-memory entry for Lalala. Non-word
+la-la vocalisations now stay unchanged in both languages. Translations with
+obviously disproportionate length are rejected, and invalid cached values
+are discarded when loaded. These checks catch obvious bad entries, not every
+possible mistranslation. The fix is included in this Mac kit. Mac UI execution remains untested.
+
+Menu-bar hover shows the current English title and artist as Song - Artist.
+It refreshes on track changes and on the first feed response after relaunch.
+
+
+v1.2 includes all previous updates: bidirectional Latvian/English four-row
+popups; five-second dismissal; la-la vocalisation preservation and implausible
+translation rejection, including cached bad values; English Song - Artist
+menu-bar hover on track changes and relaunch.
+
+Update file operations were tested for new installation, upgrade, rollback,
+failed swap recovery and existing backup protection in Bash on Windows.
+This does not verify macOS app shutdown, signing, launching or UI behavior;
+those still need verification on a Mac.
+
+v1.2: Recently played
+The menu bar now has Recently played (last 50). The list is newest first,
+saved in history.json in the app's Application Support folder. It records
+tracks observed while the app runs and seeds a new history with the last saved
+track if available. It cannot retrieve 50 past broadcasts from the source's
+current-track-only endpoint. Repeat plays after an intervening song are kept;
+feed polling and restarts do not duplicate the newest entry. Times are when
+the app observed a track. Cached English metadata is used when available.
+
+Right-click a song to look up a YouTube video using the original title and
+artist. Matching candidates are confirmed through YouTube oEmbed and found
+links are cached. The context menu offers Open YouTube for a confirmed match,
+or clearly says no match was found and offers Search YouTube instead. Opening
+is always your choice. Lookup is on demand, sends only the public original
+song/artist to YouTube, and needs no API key. YouTube consent pages, rate
+limits, changed search-page structure and removed videos can prevent lookup.
+A matched result is not a guarantee of the exact recording or regional access.
+The update preserves existing history along with all previous app data.
+
+Portable history, deduplication, capacity, persistence, video parsing/matching,
+oEmbed confirmation, URL validation and offline behavior checks passed on
+Windows. The Mac-specific UI and updater still require verification on a Mac.
+
+
+
+
+v1.4: Live radio player
+The menu bar now has Play live / Pause radio / Resume live, Reconnect live, and
+Radio player. The player window adds volume and Stop. Playback starts only
+when you choose Play live. Close the player window to keep audio in the
+background; choose Quit to stop the app and audio. Pause notifications remains
+a separate control. Stop or pause your Radio Garden tab when switching to the
+app, to avoid playing two copies of the station.
+
+The app streams the public StarFM HLS endpoint directly through its embedded
+media engine. Every Play/Resume discards the previous HLS/MediaSource playback
+instance and reconnects to a fresh live manifest. A paused media session stays
+addressable by headphone controls, but its old buffer is never resumed. Both
+Media Session commands and direct audio-element resumes use the live restart
+path. Sleep/wake or stalled connections reconnect only if playback was wanted.
+Broadcast/encoder/HLS latency still applies; no app can remove delay already
+present in the broadcaster's stream.
+
+The bundled hls.js 1.7.4 was obtained from its official npm package and the
+package SHA-512 was checked. Its original license and package reference are
+in app/player/vendor. Source and vendor files are included in the fallback
+document. No microphone, recording, or media-library access is requested.
+
+The shared playback state machine passed automated three-minute pause/resume,
+external device resume, stale callback, retry cancellation, wake and stop tests.
+Actual muted Windows/WebView2 streaming, pause and two resume paths passed.
+Mac playback, macOS media-command routing, native install/signing/UI and the
+physical Bluetooth headphone sensor still need verification on a Mac.
+
+v1.5: Automatic song alerts only while the app's radio is actually playing.
+Paused/stopped/connecting/buffering/error playback stays quiet. The check is
+made both before and after translation; pausing closes any current alert and
+invalidates a pending one. There is no delayed alert backlog on resume.
+The last-50 history, current metadata and English hover tooltip continue to
+update even when playback or notifications are paused. Explicit Show latest
+song remains available on demand. This policy was checked against the actual
+async JavaScript popup function, including pause/resume races; Mac UI playback
+and native installation still require verification on a Mac.
+
+
+v1.6: Bilingual player display
+The player window now uses the same translation results as the toaster:
+Latvian song title, Latvian artist, English song title, English artist. The
+Latvian pair is emphasized at the top; English is underneath in blue. Opening
+the player after metadata has already arrived reuses those same translated
+rows. English tray hover and OS media-control metadata stay in English.
+The window height accommodates the four rows and playback controls.
+
+A real WebView2 rendering check passed for Silta Sirds / Musiq / Warm Heart /
+Musiq, and the controls fit without scrolling at the default size. The shared
+Mac player files are identical; native Mac execution remains untested.

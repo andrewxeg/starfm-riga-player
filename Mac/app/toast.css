@@ -1,0 +1,2 @@
+*{box-sizing:border-box}html,body{margin:0;background:#1c1e26;color:#ddd;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:default}
+main{padding:16px 20px 18px}header{color:#7fc1f3;font-size:13px;margin-bottom:12px}.row{overflow-wrap:anywhere;line-height:1.4;margin:4px 0}.row:first-child{color:white;font-size:19px;font-weight:650}.row:nth-child(3){margin-top:15px}.row:nth-child(n+3){color:#a7d4f5}

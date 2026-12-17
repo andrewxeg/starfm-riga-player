@@ -1,0 +1,9 @@
+{
+  "name": "starfm-riga-notifier",
+  "productName": "StarFM Riga",
+  "version": "1.8.0",
+  "description": "StarFM live radio with live-resume playback and bilingual song history",
+  "main": "main.js",
+  "private": true,
+  "license": "MIT"
+}

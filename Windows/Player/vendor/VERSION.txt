@@ -1,0 +1,4 @@
+hls.js 1.7.4
+Official npm package SHA-512 verified.
+https://registry.npmjs.org/hls.js/-/hls.js-1.7.4.tgz
+sha512-3GlxGdPvT2YHvQYOt+yOzT/DEior/qJVNIylHA77kgeoBTdQQqi70GwefNEUmHQeNGyjC8U62+bruqW/Tpm+tg==
