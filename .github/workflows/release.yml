@@ -1,0 +1,94 @@
+name: Build installers
+
+# Runs on every pull request and push to main (build check only),
+# and publishes a GitHub Release when a version tag such as v1.8.0 is pushed.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node Mac/app/core.test.js
+      - run: node Mac/app/history.test.js
+      - run: node Mac/app/player/player-core.test.js
+      - run: node Windows/Player/player-core.test.js
+      - run: bash -n "Mac/Set up StarFM.command" && bash -n Mac/build-dmg.sh && bash Mac/update.test.sh
+
+  windows:
+    needs: tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || v=1.8.0
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Compile app and run self-test
+        run: python Windows/build.py
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe","$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          & $iscc.FullName "/DAppVersion=$env:VERSION" installer\StarFM-Riga.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          $p = "dist\portable\StarFM Riga"
+          New-Item -ItemType Directory -Force $p | Out-Null
+          Copy-Item Windows\StarFMNotifier.exe,Windows\*.dll,Windows\StarFM.ico,Windows\logo.png,Windows\THIRD-PARTY-NOTICES.txt,LICENSE,docs\USER-GUIDE.md $p
+          Copy-Item Windows\Player $p -Recurse
+          Remove-Item "$p\Player\*.test.js"
+          Compress-Archive -Path $p -DestinationPath "dist\StarFM-Riga-$env:VERSION-windows-portable.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*.*
+
+  mac:
+    needs: tests
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        arch: [arm64, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .dmg
+        run: |
+          v="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == tag ]] || v=1.8.0
+          Mac/build-dmg.sh ${{ matrix.arch }} "$v"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.arch }}
+          path: dist/*.dmg
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "StarFM Riga Player $GITHUB_REF_NAME" --notes-file docs/RELEASE-NOTES.md
